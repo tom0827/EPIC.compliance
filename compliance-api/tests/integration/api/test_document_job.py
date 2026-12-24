@@ -598,7 +598,7 @@ def test_handle_background_job_docx_success(app, mocker, created_staff, inspecti
         "compliance_api.services.document_job.InspectionRecordService.render",
         return_value=(BytesIO(b"docx bytes"), mock_inspection),
     )
-    mocker.patch(
+    mock_presign = mocker.patch(
         "compliance_api.services.document_job.DocService.get_presigned_url",
         return_value={
             "presigned_url": "https://example.com/presigned-url",
@@ -624,6 +624,10 @@ def test_handle_background_job_docx_success(app, mocker, created_staff, inspecti
     assert updated_job.relative_url.endswith(".docx")
     mock_put.assert_called_once()
     assert mock_put.call_args.kwargs["data"].read() == b"docx bytes"
+    #  Inspection records must be stored as private files
+    mock_presign.assert_called_once()
+    assert "public-read" not in str(mock_presign.call_args)
+    assert mock_put.call_args.kwargs["headers"] == {"Content-Type": "application/octet-stream"}
 
 
 def test_handle_background_job_final_docx_has_no_preliminary_suffix(

@@ -15,13 +15,13 @@ class DocService:
     """Doc service."""
 
     @staticmethod
-    def get_presigned_url(payload: dict, params: dict = None) -> dict:
+    def get_presigned_url(payload: dict) -> dict:
         """Get presigned url for the given action on the given file."""
         if not is_valid_relative_url(payload.get("relative_url")):
             raise BadRequestError("Invalid storage key for relative_url")
         try:
             response = _request_doc_service(
-                "storage-operations/presigned-urls", HttpMethod.POST, payload, params
+                "storage-operations/presigned-urls", HttpMethod.POST, payload
             )
 
             if response.status_code == 400:
@@ -66,9 +66,7 @@ class DocService:
     stop=stop_after_attempt(3),  # Retry up to 3 times
     wait=wait_fixed(2),  # Wait 2 seconds between retries
 )
-def _request_doc_service(
-    relative_url, http_method: HttpMethod = HttpMethod.GET, data=None, params=None
-):
+def _request_doc_service(relative_url, http_method: HttpMethod = HttpMethod.GET, data=None):
     """REST Api call to doc service."""
     try:
         token = getattr(g, "access_token", None)
@@ -87,7 +85,7 @@ def _request_doc_service(
             response = requests.get(url, headers=headers, timeout=60)
         elif http_method == HttpMethod.POST:
             response = requests.post(
-                url=url, headers=headers, json=data, timeout=API_REQUEST_TIMEOUT, params=params
+                url=url, headers=headers, json=data, timeout=API_REQUEST_TIMEOUT
             )
         else:
             raise ValueError("Invalid HTTP method")

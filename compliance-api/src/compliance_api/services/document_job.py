@@ -245,10 +245,7 @@ class DocumentJobService:
                     "action": "PUT",
                     "relative_url": relative_url
                 }
-                params = {
-                    "public-read": True
-                }
-                presigned_put_request = DocService.get_presigned_url(payload, params)
+                presigned_put_request = DocService.get_presigned_url(payload)
 
                 if abandon_if_cancelled("before upload"):
                     return
@@ -262,7 +259,6 @@ class DocumentJobService:
                     data=upload_data,
                     headers={
                         "Content-Type": "application/octet-stream",
-                        "x-amz-acl": "public-read",
                     },
                     timeout=60
                 )
